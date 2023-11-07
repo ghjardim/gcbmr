@@ -1,3 +1,4 @@
+import networkx as nx
 import pandas as pd
 import graph_builder
 import clustering
@@ -11,6 +12,24 @@ def load_data(file_path):
 
 def get_films_by_name(movie_name, movie_indices):
     return movie_indices[movie_indices.index.str.contains(movie_name, na=False)]
+
+def analyze_graph(graph):
+    print('Number of vertices (nodes):', graph.number_of_nodes())
+    print('Number of edges:', graph.number_of_edges())
+    if nx.is_connected(graph):
+        print('The graph is connected.')
+    else:
+        print('The graph is not connected.')
+
+    max_num_edges = graph.number_of_nodes() * (graph.number_of_nodes() - 1) // 2
+    if graph.number_of_edges() == max_num_edges:
+        print('The graph is complete.')
+    else:
+        print('The graph is not complete.')
+
+    print('Is the graph a tree?', nx.is_tree(graph))
+    print('Is the graph acyclic?', nx.is_directed_acyclic_graph(graph))
+    print('Is the graph bipartite?', nx.is_bipartite(graph))
 
 if __name__ == "__main__":
     data = load_data("./dataset/imdb_top_1000.csv")
@@ -30,6 +49,8 @@ if __name__ == "__main__":
             (year_matrix,       0.05),
             (runtime_matrix,    0.05)
         )
+
+    analyze_graph(G)
 
     clustering.perform_clustering(G, method="kmeans")
     #clustering.perform_clustering(G, method="agglomerative")
